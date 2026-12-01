@@ -1,3 +1,7 @@
+use std::path::Path;
+use std::fs::File;
+use std::io::BufWriter;
+
 struct Automaton {
     size : usize,
     rule : [u8; 8],
@@ -62,16 +66,45 @@ impl Automaton {
 }
 
 
+fn create_png(mut a : Automaton, repetitions : u32){
+    let path = Path::new(r"C:/Users/jarod/code/rust/rule_110/images/image.png");
+    let file = File::create(path).unwrap();
+    let ref mut w = BufWriter::new(file);
+
+    let mut encoder = png::Encoder::new(w, a.size as u32, repetitions+1); 
+    encoder.set_color(png::ColorType::Grayscale);
+    let mut writer = encoder.write_header().unwrap();
+
+    let mut data = Vec::new(); 
+    for j in 0..a.size {
+        data.push(255*(1-a.state[j]));
+    }
+
+    for _i in 0..repetitions {
+        a.update_state();
+        for j in 0..a.size {
+            data.push(255*(1-a.state[j]));
+        }
+    }
+
+    writer.write_image_data(&data).unwrap(); 
+}
+
+
 fn main() {
     let rule = 110;
-    let size = 100;
-    let repetitions = 100;
+    let size = 500;
+    let repetitions = 500;
 
-    let mut a = Automaton::init(rule, size);
+    let a = Automaton::init(rule, size);
 
+    /*
     a.print_state();
     for _i in 0..repetitions {
         a.update_state();
         a.print_state();
     }
+    */
+
+    create_png(a, repetitions);
 }
